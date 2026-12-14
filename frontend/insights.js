@@ -12,7 +12,7 @@ function sigCls(s) { return String(s || "hold").toLowerCase().replace("_", "-");
 function sigLabel(s) { return String(s || "HOLD").replace("_", " "); }
 // Do not show the placeholder 50% from an untrained stock.
 const modelAvailable = (s) => s?.model_available ?? Boolean(s?.trust?.train_rows || s?.n > 0);
-const pUpText = (s) => (!modelAvailable(s) ? "--" : `${Math.round(s.p_up * 100)}%`);
+const pUpText = (s) => (!modelAvailable(s) ? "--" : `${(s.p_up * 100).toFixed(1)}%`);
 const pct = (x, d = 0) => `${(x * 100).toFixed(d)}%`;
 
 function mkChart(name, canvasId, config) {
@@ -43,7 +43,7 @@ function renderModelInsight(m) {
       ? reason
         ? readableError(reason)
         : "No comparable model observations are available for this ticker."
-      : "The API did not return model details. Redeploy the backend and verify its response includes a model.";
+      : "The Vercel API did not return model details. Check the latest deployment and confirm its trained model artifacts are included.";
     chartPanels.classList.add("is-hidden");
     trustPanel.classList.add("is-hidden");
     return;
@@ -54,15 +54,17 @@ function renderModelInsight(m) {
   trustPanel.classList.remove("is-hidden");
 
   const retColor = m.mu >= 0 ? "var(--color-success)" : "var(--color-danger)";
+  const horizon = m.horizon || 5;
   const card = (label, value, sub = "", color = "") =>
     `<div class="insight-card"><span class="metric-label">${label}</span>
      <span class="metric-value" style="${color ? "color:" + color : ""}">${value}</span>
      <span class="insight-note">${sub}</span></div>`;
 
   box.innerHTML =
-    card("P(Up), 5 days", pct(m.p_up), `base rate ${pct(m.trust?.base_rate || 0)}`) +
-    card("Expected return", `${(m.mu * 100).toFixed(2)}%`, "5-day horizon", retColor) +
-    card("Risk (σ)", `${(m.sigma * 100).toFixed(2)}%`, "std of 5-day return") +
+    card(`P(Up), next ${horizon} trading days`, pct(m.p_up, 1),
+         `as of ${m.as_of || "unknown date"} · base rate ${pct(m.trust?.base_rate || 0)}`) +
+    card("Expected return", `${(m.mu * 100).toFixed(2)}%`, `${horizon}-day horizon`, retColor) +
+    card("Risk (σ)", `${(m.sigma * 100).toFixed(2)}%`, `std of ${horizon}-day return`) +
     card("Similar past days (n)", m.n, m.n === 0 ? "no exact matches; probability still available" : m.n >= 20 ? "enough history" : "too few: low trust") +
     card("Market regime", m.regime, `belief ${pct(m.regime_belief)} · ${m.regime_switches} switches/20d`) +
     card("CSP trust check", m.csp_pass ? "PASS" : "FAIL", m.csp_pass ? "signal allowed" : (m.reasons?.[0] || ""),

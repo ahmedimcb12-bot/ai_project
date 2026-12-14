@@ -2,5 +2,10 @@
   "framework": null,
   "buildCommand": null,
   "outputDirectory": "frontend",
+  "functions": {
+    "api/index.py": {
+      "includeFiles": "backend/artifacts/**"
+    }
+  },
   "rewrites": [{ "source": "/api/(.*)", "destination": "/api/index" }]
 }
