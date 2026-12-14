@@ -329,7 +329,7 @@ function displayAnalysis(data) {
     data.price.change >= 0 ? "positive" : "negative"
   }`;
 
-  const hasTrainedModel = data.model && data.model.n > 0;
+  const hasTrainedModel = modelAvailable(data.model);
   document.getElementById("metricConfidence").textContent = hasTrainedModel
     ? `${data.model.confidence}%`
     : "--";

@@ -157,7 +157,10 @@ def test_engine_end_to_end(tmp_path):
     class F: pass
     e = ProbEngine(F()); df = _synthetic_prices(1300)
     e.train("TST", df)
+    e.load("TST")["bn"]._combo_counts.clear()
     r = e.analyze("TST", df=df.iloc[-260:], use_cache=False)
+    assert r["model_available"] is True
+    assert r["n"] == 0
     assert 0.05 <= r["p_up"] <= 0.95 and r["sigma"] > 0 and r["signal"] in thresholds.LABELS
     assert abs(sum(r["regime_probs"].values()) - 1) < 1e-6
 
@@ -169,6 +172,7 @@ def test_untrained_stock_defaults_to_hold(tmp_path):
 
     report = engine._stub("TST", {}, ["Model not trained yet"])
 
+    assert report["model_available"] is False
     assert report["signal"] == "HOLD"
     assert report["csp_pass"] is False
 
