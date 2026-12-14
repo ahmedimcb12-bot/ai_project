@@ -29,6 +29,7 @@ const axis = (extra = {}) => Object.assign({ ticks: { color: C.text }, grid: { c
 function renderModelInsight(m) {
   const box = document.getElementById("insightMetrics");
   const trustPanel = document.getElementById("trustPanel");
+  const chartPanels = document.querySelector(".insight-charts");
   if (!modelAvailable(m)) {
     ["regime", "why"].forEach((name) => {
       if (charts[name]) {
@@ -36,12 +37,18 @@ function renderModelInsight(m) {
         delete charts[name];
       }
     });
+    box.classList.add("insight-unavailable");
     box.textContent = m
       ? m.reasons?.[0] || "No comparable model observations are available for this ticker."
       : "The API did not return model details. Redeploy the backend and verify its response includes a model.";
-    trustPanel.replaceChildren();
+    chartPanels.classList.add("is-hidden");
+    trustPanel.classList.add("is-hidden");
     return;
   }
+
+  box.classList.remove("insight-unavailable");
+  chartPanels.classList.remove("is-hidden");
+  trustPanel.classList.remove("is-hidden");
 
   const retColor = m.mu >= 0 ? "var(--color-success)" : "var(--color-danger)";
   const card = (label, value, sub = "", color = "") =>

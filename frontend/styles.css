@@ -1814,6 +1814,10 @@ button {
 .insight-panel { margin-bottom: 2rem; }
 .insight-sub { color: var(--text-muted); font-weight: 400; font-size: 0.74rem; margin-left: 0.6rem; }
 .insight-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.8rem; margin: 1rem 0 1.25rem; }
+.insight-grid.insight-unavailable {
+    display: block; padding: 0.85rem 1rem; border: 1px solid var(--accent-line);
+    border-radius: var(--r-md); background: var(--accent-soft); color: var(--text-secondary);
+}
 .insight-card {
     background: var(--bg-card); border: 1px solid var(--hairline); border-radius: var(--r-md);
     padding: 0.95rem 1.1rem; display: flex; flex-direction: column; gap: 0.15rem;
@@ -1821,6 +1825,7 @@ button {
 .insight-card .metric-value { font-size: 1.5rem; }
 .insight-note { color: var(--text-muted); font-size: 0.74rem; }
 .insight-charts { display: grid; grid-template-columns: 1fr 1.4fr; gap: 1rem; margin-bottom: 1.25rem; }
+.insight-charts.is-hidden, .trust-panel.is-hidden { display: none; }
 @media (max-width: 900px) { .insight-charts { grid-template-columns: 1fr; } }
 
 .trust-panel {
