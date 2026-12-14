@@ -1,0 +1,10 @@
+Flask>=2.2.5,<4.0
+Flask-CORS>=4.0.0
+gunicorn>=21.2.0
+yfinance>=0.2.40
+feedparser>=6.0.0
+requests>=2.31.0
+numpy>=1.24.0
+pandas>=2.0.0
+scipy>=1.10.0
+pytest>=7.4.0
