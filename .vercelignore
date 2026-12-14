@@ -1,0 +1,6 @@
+venv/
+__pycache__/
+backend/tests/
+backend/data/
+docs/
+reports/
