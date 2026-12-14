@@ -329,9 +329,10 @@ function displayAnalysis(data) {
     data.price.change >= 0 ? "positive" : "negative"
   }`;
 
-  document.getElementById(
-    "metricConfidence"
-  ).textContent = `${data.analysis.confidence}%`;
+  const hasTrainedModel = data.model && data.model.n > 0;
+  document.getElementById("metricConfidence").textContent = hasTrainedModel
+    ? `${data.model.confidence}%`
+    : "--";
   document.getElementById("metricRSI").textContent =
     data.indicators.rsi.toFixed(2);
   document.getElementById("metricVolume").textContent =

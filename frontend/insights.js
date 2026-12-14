@@ -26,8 +26,22 @@ const axis = (extra = {}) => Object.assign({ ticks: { color: C.text }, grid: { c
 
 // ---------------- Stock analysis: model insight ----------------
 function renderModelInsight(m) {
-  if (!m) return;
   const box = document.getElementById("insightMetrics");
+  const trustPanel = document.getElementById("trustPanel");
+  if (!m || !m.n) {
+    ["regime", "why"].forEach((name) => {
+      if (charts[name]) {
+        charts[name].destroy();
+        delete charts[name];
+      }
+    });
+    box.textContent = m
+      ? m.reasons?.[0] || "No comparable model observations are available for this ticker."
+      : "The API did not return model details. Redeploy the backend and verify its response includes a model.";
+    trustPanel.replaceChildren();
+    return;
+  }
+
   const retColor = m.mu >= 0 ? "var(--color-success)" : "var(--color-danger)";
   const card = (label, value, sub = "", color = "") =>
     `<div class="insight-card"><span class="metric-label">${label}</span>
@@ -35,12 +49,12 @@ function renderModelInsight(m) {
      <span class="insight-note">${sub}</span></div>`;
 
   box.innerHTML =
-    card("P(Up), 5 days", pct(m.p_up), `base rate ${pct(m.trust.base_rate || 0)}`) +
+    card("P(Up), 5 days", pct(m.p_up), `base rate ${pct(m.trust?.base_rate || 0)}`) +
     card("Expected return", `${(m.mu * 100).toFixed(2)}%`, "5-day horizon", retColor) +
     card("Risk (σ)", `${(m.sigma * 100).toFixed(2)}%`, "std of 5-day return") +
     card("Similar past days (n)", m.n, m.n >= 20 ? "enough history" : "too few: low trust") +
     card("Market regime", m.regime, `belief ${pct(m.regime_belief)} · ${m.regime_switches} switches/20d`) +
-    card("CSP trust check", m.csp_pass ? "PASS" : "FAIL", m.csp_pass ? "signal allowed" : (m.reasons[0] || ""),
+    card("CSP trust check", m.csp_pass ? "PASS" : "FAIL", m.csp_pass ? "signal allowed" : (m.reasons?.[0] || ""),
          m.csp_pass ? "var(--color-success)" : "var(--color-danger)");
 
   // Regime belief (HMM filtered probabilities)
@@ -78,7 +92,7 @@ function renderModelInsight(m) {
     : `${name}: Brier ${o.brier.toFixed(4)} vs baseline ${o.baseline.toFixed(4)} ` +
       `(${beats(o) ? "✅ beats baseline" : "⚠️ no better than baseline"}), accuracy ${pct(o.accuracy, 1)} on ${o.n} days`;
   const warn = (m.warnings || []).map((x) => `<div class="trust-warn">⚠️ ${x}</div>`).join("");
-  document.getElementById("trustPanel").innerHTML = `
+  trustPanel.innerHTML = `
     <h4>Can I trust this?</h4>
     <div>${line("Validation", v)}</div><div>${line("Test (held-out)", te)}</div>
     <div>Trained on ${t.train_rows || "?"} days · model age ${t.model_age_days ?? "?"} day(s)</div>${warn}
