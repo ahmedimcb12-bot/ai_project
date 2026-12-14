@@ -214,7 +214,7 @@ class ProbEngine:
         warnings = [f"Model is {age} days old; retrain recommended"] if age > config.MODEL_MAX_AGE_DAYS else []
 
         rep = {
-            "ticker": t, "signal": signal, "horizon": config.HORIZON,
+            "ticker": t, "model_available": True, "signal": signal, "horizon": config.HORIZON,
             "p_up": pred["p_up"], "mu": pred["mu"], "sigma": pred["sigma"], "n": pred["n"],
             "strength": thresholds.strength(pred["mu"], pred["sigma"]),
             "confidence": round(pred["p_up"] * 100, 1),
@@ -234,7 +234,7 @@ class ProbEngine:
         return rep
 
     def _stub(self, t, snap, reasons):
-        rep = {"ticker": t, "signal": thresholds.HOLD, "horizon": config.HORIZON,
+        rep = {"ticker": t, "model_available": False, "signal": thresholds.HOLD, "horizon": config.HORIZON,
                "p_up": 0.5, "mu": 0.0, "sigma": 0.0, "n": 0, "strength": 0.0, "confidence": 50.0,
                "regime": "Unknown", "regime_belief": 0.0, "regime_probs": {}, "regime_switches": 0,
                "regime_run": 0, "csp_pass": False, "reasons": reasons, "warnings": [],

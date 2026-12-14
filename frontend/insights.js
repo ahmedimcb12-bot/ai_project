@@ -10,8 +10,9 @@ const charts = {};   // name -> Chart instance (destroyed before redraw)
 
 function sigCls(s) { return String(s || "hold").toLowerCase().replace("_", "-"); }
 function sigLabel(s) { return String(s || "HOLD").replace("_", " "); }
-// Untrained stock (no model, no history of similar days): do not show a fake 50%.
-const pUpText = (s) => (!s.n ? "--" : `${Math.round(s.p_up * 100)}%`);
+// Do not show the placeholder 50% from an untrained stock.
+const modelAvailable = (s) => s?.model_available ?? Boolean(s?.trust?.train_rows || s?.n > 0);
+const pUpText = (s) => (!modelAvailable(s) ? "--" : `${Math.round(s.p_up * 100)}%`);
 const pct = (x, d = 0) => `${(x * 100).toFixed(d)}%`;
 
 function mkChart(name, canvasId, config) {
@@ -28,7 +29,7 @@ const axis = (extra = {}) => Object.assign({ ticks: { color: C.text }, grid: { c
 function renderModelInsight(m) {
   const box = document.getElementById("insightMetrics");
   const trustPanel = document.getElementById("trustPanel");
-  if (!m || !m.n) {
+  if (!modelAvailable(m)) {
     ["regime", "why"].forEach((name) => {
       if (charts[name]) {
         charts[name].destroy();
@@ -52,7 +53,7 @@ function renderModelInsight(m) {
     card("P(Up), 5 days", pct(m.p_up), `base rate ${pct(m.trust?.base_rate || 0)}`) +
     card("Expected return", `${(m.mu * 100).toFixed(2)}%`, "5-day horizon", retColor) +
     card("Risk (σ)", `${(m.sigma * 100).toFixed(2)}%`, "std of 5-day return") +
-    card("Similar past days (n)", m.n, m.n >= 20 ? "enough history" : "too few: low trust") +
+    card("Similar past days (n)", m.n, m.n === 0 ? "no exact matches; probability still available" : m.n >= 20 ? "enough history" : "too few: low trust") +
     card("Market regime", m.regime, `belief ${pct(m.regime_belief)} · ${m.regime_switches} switches/20d`) +
     card("CSP trust check", m.csp_pass ? "PASS" : "FAIL", m.csp_pass ? "signal allowed" : (m.reasons?.[0] || ""),
          m.csp_pass ? "var(--color-success)" : "var(--color-danger)");
@@ -110,11 +111,13 @@ function renderDashboardCharts(results) {
     options: { plugins: { legend: { position: "bottom", labels: { color: C.text } } } },
   });
 
-  const called = results.sort((a, b) => b.p_up - a.p_up).slice(0, 8);
+  const called = results.filter(modelAvailable).sort((a, b) => b.p_up - a.p_up).slice(0, 8);
   const note = document.getElementById("topPupNote");
   if (!called.length) {
     if (charts.top) { charts.top.destroy(); charts.top = null; }
-    note.textContent = "No stock data is available for comparison.";
+    note.textContent = results.length
+      ? "No trained model probabilities are available for comparison."
+      : "No stock data is available for comparison.";
     return;
   }
   note.textContent = "";

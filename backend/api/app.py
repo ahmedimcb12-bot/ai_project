@@ -51,7 +51,7 @@ def analyze_single_stock_safe(ticker):
 
 def scan_row(r):
     """Compact row for scanner cards (keeps the original keys the UI expects)."""
-    row = {k: r[k] for k in ('ticker', 'price', 'change_percent', 'signal', 'confidence',
+    row = {k: r[k] for k in ('ticker', 'model_available', 'price', 'change_percent', 'signal', 'confidence',
                              'rsi', 'volume', 'p_up', 'mu', 'sigma', 'n', 'regime',
                              'csp_pass', 'sector', 'strength')}
     row['reasons'] = r['reasons'][:2]
