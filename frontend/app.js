@@ -142,12 +142,22 @@ async function apiCall(endpoint, options = {}) {
     return response.data;
   } catch (error) {
     console.error("API Error:", error);
-    showToast(
-      `Error: ${error.response?.data?.error || error.message}`,
-      "error"
-    );
+    const detail =
+      error.response?.data?.error ??
+      error.response?.data?.message ??
+      error.message;
+    showToast(`Error: ${readableError(detail)}`, "error");
     throw error;
   }
+}
+
+function readableError(value) {
+  if (typeof value === "string" && value.trim()) return value;
+  if (value && typeof value === "object") {
+    if (typeof value.message === "string") return value.message;
+    return JSON.stringify(value);
+  }
+  return "An unexpected error occurred.";
 }
 
 async function loadStocksList() {

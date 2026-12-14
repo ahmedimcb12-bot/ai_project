@@ -38,8 +38,11 @@ function renderModelInsight(m) {
       }
     });
     box.classList.add("insight-unavailable");
+    const reason = m?.reasons?.[0];
     box.textContent = m
-      ? m.reasons?.[0] || "No comparable model observations are available for this ticker."
+      ? reason
+        ? readableError(reason)
+        : "No comparable model observations are available for this ticker."
       : "The API did not return model details. Redeploy the backend and verify its response includes a model.";
     chartPanels.classList.add("is-hidden");
     trustPanel.classList.add("is-hidden");
